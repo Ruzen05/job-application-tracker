@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Application Tracker — Pipeline &amp; Funnel</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2f;
+      --panel-alt: #18223d;
+      --border: #27345a;
+      --text: #e6ecff;
+      --muted: #93a4cc;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+      --rose: #fb7185;
+      --slate: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162244, var(--bg) 50%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .brand p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+    }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel-alt);
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button.primary { background: #2563eb; border-color: #3b82f6; }
+    main { padding: 1.5rem 2rem 3rem; max-width: 1500px; margin: 0 auto; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .kpi-value { font-size: 1.85rem; font-weight: 700; margin-top: 0.35rem; }
+    .funnel-section { margin-bottom: 1.75rem; }
+    .funnel-bars { display: grid; gap: 0.6rem; margin-top: 0.75rem; }
+    .funnel-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 60px;
+      gap: 0.75rem;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .bar-track {
+      background: var(--bg);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+    .column {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      min-height: 280px;
+    }
+    .col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .pill {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .app-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      margin-bottom: 0.7rem;
+      cursor: pointer;
+    }
+    .app-card:hover { border-color: var(--accent); }
+    .app-company { font-weight: 700; font-size: 0.95rem; }
+    .app-role { font-size: 0.85rem; color: var(--muted); margin: 0.25rem 0 0.55rem; }
+    .app-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .status-select { width: 100%; margin-top: 0.6rem; font-size: 0.78rem; padding: 0.3rem 0.45rem; }
+    dialog {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      max-width: 540px;
+      width: 92vw;
+    }
+    dialog::backdrop { background: rgba(4, 8, 20, 0.75); }
+    .form-grid { display: grid; gap: 0.75rem; margin: 1rem 0; }
+    .form-grid label { display: grid; gap: 0.3rem; font-size: 0.82rem; color: var(--muted); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem; }
+    .events-list {
+      display: grid;
+      gap: 0.6rem;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 0.75rem;
+    }
+    .event-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.82rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      display: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Job Application Tracker</h1>
+      <p>ATS Email Parser · Monotonic Stage Guard · Conversion Funnel</p>
+    </div>
+    <div class="actions">
+      <input id="searchInput" type="search" placeholder="Filter company, role, ATS..." />
+      <button onclick="openIngestModal()">Ingest Email</button>
+      <button class="primary" onclick="openAddModal()">+ Add Application</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis">
+      <div class="card">
+        <div class="kpi-label">Total Applications</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Active Pipeline</div>
+        <div class="kpi-value" id="kpiActive">0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Interview Rate</div>
+        <div class="kpi-value" id="kpiInterviewRate">0%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Offer Rate</div>
+        <div class="kpi-value" id="kpiOfferRate">0%</div>
+      </div>
+    </section>
+
+    <section class="card funnel-section">
+      <strong>Pipeline Conversion Funnel</strong>
+      <div class="funnel-bars" id="funnelBars"></div>
+    </section>
+
+    <section class="board" id="kanbanBoard"></section>
+  </main>
+
+  <dialog id="addModal">
+    <form method="dialog" onsubmit="submitAdd(event)">
+      <h3 style="margin:0">Add Job Application</h3>
+      <div class="form-grid">
+        <label>Company <input id="addCompany" required placeholder="Stripe" /></label>
+        <label>Role Title <input id="addRole" required placeholder="Senior Backend Engineer" /></label>
+        <label>ATS Platform
+          <select id="addAts">
+            <option>Greenhouse</option><option>Lever</option><option>Workday</option>
+            <option>Ashby</option><option>LinkedIn</option><option selected>Direct</option>
+          </select>
+        </label>
+        <label>Initial Status
+          <select id="addStatus">
+            <option value="applied">applied</option><option value="screening">screening</option>
+            <option value="interview">interview</option><option value="offer">offer</option>
+            <option value="rejected">rejected</option><option value="withdrawn">withdrawn</option>
+          </select>
+        </label>
+        <label>Location <input id="addLocation" placeholder="Remote / San Francisco" /></label>
+        <label>Job URL <input id="addUrl" placeholder="https://..." /></label>
+        <label>Notes <textarea id="addNotes" rows="2"></textarea></label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="document.getElementById('addModal').close()">Cancel</button>
+        <button type="submit" class="primary">Save Application</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ingestModal">
+    <form method="dialog" onsubmit="submitIngest(event)">
+      <h3 style="margin:0">Ingest Raw Email / .eml Content</h3>
+      <div class="form-grid">
+        <label>Raw RFC-822 Email or Plain Text
+          <textarea
+            id="ingestRaw"
+            rows="10"
+            required
+            placeholder="From: Stripe Recruiting <no-reply@greenhouse.io>&#10;Subject: Thank you for applying to Stripe&#10;&#10;We received your application for Senior Backend Engineer..."
+          ></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="document.getElementById('ingestModal').close()">Cancel</button>
+        <button type="submit" class="primary">Parse &amp; Ingest</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="eventsModal">
+    <h3 id="eventsTitle" style="margin:0">Application Timeline</h3>
+    <div class="events-list" id="eventsList"></div>
+    <div class="modal-footer">
+      <button type="button" onclick="document.getElementById('eventsModal').close()">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STAGES = [
+      { key: "applied", color: "#60a5fa" },
+      { key: "screening", color: "#fbbf24" },
+      { key: "interview", color: "#a78bfa" },
+      { key: "offer", color: "#34d399" },
+      { key: "rejected", color: "#fb7185" },
+      { key: "withdrawn", color: "#94a3b8" },
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    async function loadDashboard() {
+      const search = document.getElementById("searchInput").value.trim();
+      const qs = search ? `?search=${encodeURIComponent(search)}` : "";
+      const [appsRes, funnelRes] = await Promise.all([
+        fetch(`/api/applications${qs}`),
+        fetch("/api/funnel"),
+      ]);
+      const apps = await appsRes.json();
+      const funnel = await funnelRes.json();
+      renderFunnel(funnel);
+      renderBoard(apps);
+    }
+
+    function renderFunnel(funnel) {
+      document.getElementById("kpiTotal").textContent = funnel.total;
+      document.getElementById("kpiActive").textContent = funnel.active_count;
+      document.getElementById("kpiInterviewRate").textContent =
+        `${(funnel.interview_rate * 100).toFixed(1)}%`;
+      document.getElementById("kpiOfferRate").textContent =
+        `${(funnel.offer_rate * 100).toFixed(1)}%`;
+
+      const maxVal = Math.max(funnel.total, 1);
+      const rows = [
+        { label: "Applied", value: funnel.total, color: "#60a5fa" },
+        { label: "Screening+", value: funnel.reached_screening, color: "#fbbf24" },
+        { label: "Interview+", value: funnel.reached_interview, color: "#a78bfa" },
+        { label: "Offer", value: funnel.reached_offer, color: "#34d399" },
+        { label: "Rejected", value: funnel.by_status.rejected || 0, color: "#fb7185" },
+      ];
+      document.getElementById("funnelBars").innerHTML = rows.map(r => `
+        <div class="funnel-row">
+          <span>${r.label}</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${(r.value / maxVal) * 100}%;background:${r.color};"></div>
+          </div>
+          <span style="text-align:right;color:var(--muted)">${r.value}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderBoard(apps) {
+      const board = document.getElementById("kanbanBoard");
+      board.innerHTML = STAGES.map(stage => {
+        const items = apps.filter(a => a.status === stage.key);
+        const cards = items.map(app => {
+          const title = `${escapeHtml(app.company)} — ${escapeHtml(app.role_title)}`;
+          const opts = STAGES.map(
+            s => `<option value="${s.key}" ${s.key === app.status ? "selected" : ""}>${s.key}</option>`
+          ).join("");
+          return `
+            <div class="app-card" onclick="openEvents(${app.id}, '${title}')">
+              <div class="app-company">${escapeHtml(app.company)}</div>
+              <div class="app-role">${escapeHtml(app.role_title)}</div>
+              <div class="app-meta">
+                <span class="pill">${escapeHtml(app.ats_platform)}</span>
+                <span>#${app.id}</span>
+              </div>
+              <select class="status-select" onclick="event.stopPropagation()" onchange="changeStatus(${app.id}, this.value)">
+                ${opts}
+              </select>
+            </div>
+          `;
+        }).join("");
+        return `
+          <div class="column">
+            <div class="col-header">
+              <span style="color:${stage.color}">${stage.key}</span>
+              <span class="pill">${items.length}</span>
+            </div>
+            ${cards || '<div style="color:var(--muted);font-size:0.8rem;">No applications</div>'}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function changeStatus(id, statusVal) {
+      const res = await fetch(`/api/applications/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: statusVal, allow_downgrade: true }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        showToast(err.detail || "Failed to update status");
+      } else {
+        showToast(`Updated #${id} -> ${statusVal}`);
+      }
+      await loadDashboard();
+    }
+
+    function openAddModal() { document.getElementById("addModal").showModal(); }
+    function openIngestModal() { document.getElementById("ingestModal").showModal(); }
+
+    async function submitAdd(e) {
+      e.preventDefault();
+      const payload = {
+        company: document.getElementById("addCompany").value,
+        role_title: document.getElementById("addRole").value,
+        ats_platform: document.getElementById("addAts").value,
+        status: document.getElementById("addStatus").value,
+        location: document.getElementById("addLocation").value,
+        job_url: document.getElementById("addUrl").value,
+        notes: document.getElementById("addNotes").value,
+      };
+      const res = await fetch("/api/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        document.getElementById("addModal").close();
+        e.target.reset();
+        showToast("Application added");
+        await loadDashboard();
+      } else {
+        const err = await res.json();
+        showToast(err.detail || "Error adding application");
+      }
+    }
+
+    async function submitIngest(e) {
+      e.preventDefault();
+      const raw_email = document.getElementById("ingestRaw").value;
+      const res = await fetch("/api/ingest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ raw_email }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById("ingestModal").close();
+        document.getElementById("ingestRaw").value = "";
+        const item = data.items?.[0];
+        showToast(item ? `${item.action}: ${item.company} (${item.detected_status})` : "Ingested");
+        await loadDashboard();
+      } else {
+        showToast(data.detail || "Ingestion failed");
+      }
+    }
+
+    async function openEvents(id, title) {
+      document.getElementById("eventsTitle").textContent = title;
+      const res = await fetch(`/api/applications/${id}/events`);
+      const events = await res.json();
+      document.getElementById("eventsList").innerHTML = events.map(ev => `
+        <div class="event-item">
+          <div>
+            <strong>${escapeHtml(ev.old_status || "new")} &rarr; ${escapeHtml(ev.new_status)}</strong>
+            · <span style="color:var(--muted)">${escapeHtml(ev.source)}</span>
+          </div>
+          <div style="margin-top:0.25rem;">${escapeHtml(ev.summary)}</div>
+          <div style="margin-top:0.25rem;font-size:0.74rem;color:var(--muted)">
+            ${escapeHtml(ev.occurred_at)}
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("eventsModal").showModal();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", () => loadDashboard());
+    loadDashboard();
+  </script>
+</body>
+</html>
